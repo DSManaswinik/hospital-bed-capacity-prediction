@@ -7,8 +7,9 @@ from data_preprocessing import load_and_preprocess
 import os
 
 if __name__ == "__main__":
-    # Path to your dataset (update if needed)
-    data_path = r"D:\Manaswini\Projects\Hospital Bed Capacity\data\HRR Scorecard_ 20 _ 40 _ 60 - 20 Population.csv"
+    # Dataset path relative to this file, so it works on any machine
+    data_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'data',
+                             'HRR Scorecard_ 20 _ 40 _ 60 - 20 Population.csv')
 
     # Load and preprocess data
     X_train, X_test, y_train, y_test = load_and_preprocess(data_path)
