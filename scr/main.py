@@ -1,37 +1,18 @@
-# src/main.py
-
-import joblib
-import pandas as pd
+"""Predict available beds for one region the model did not train on."""
 import os
 
+import joblib
+
+from data_preprocessing import load_and_preprocess
+
 if __name__ == "__main__":
-    # Load saved model
-    model_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'models', 'hospital_bed_predictor.pkl')
-    model = joblib.load(model_path)
+    base = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
+    model = joblib.load(os.path.join(base, 'models', 'hospital_bed_predictor.pkl'))
 
-    # Prepare sample input (adjust features based on your dataset's columns)
-    new_data = pd.DataFrame({
-        "Total Hospital Beds": [1000],
-        "Total ICU Beds": [150],
-        "Available Hospital Beds": [800],          # Usually not included for prediction; remove if target
-        "Potentially Available Hospital Beds*": [50],
-        "Available ICU Beds": [100],
-        "Potentially Available ICU Beds*": [20],
-        "Adult Population": [500000],
-        "Population 65+": [70000],
-        "Projected Infected Individuals": [2000],
-        "Projected Hospitalized Individuals": [500],
-        "Projected Individuals Needing ICU Care": [120],
-        "Hospital Beds Needed, Six Months": [600],
-        "Percentage of Available Beds Needed, Six Months": [0.75],
-        "Percentage of Potentially Available Beds Needed, Six Months": [0.1],
-        "Percentage of Total Beds Needed, Six Months": [0.85],
-        # Add all columns except target (drop 'Available Hospital Beds' if that is your target)
-    })
+    # Take a real row from the test split, so every feature the model needs is present
+    _, X_test, _, y_test = load_and_preprocess(
+        os.path.join(base, 'data', 'HRR Scorecard_ 20 _ 40 _ 60 - 20 Population.csv'))
+    prediction = model.predict(X_test.iloc[[0]])[0]
 
-    # Drop target column if present
-    if 'Available Hospital Beds' in new_data.columns:
-        new_data = new_data.drop(columns=['Available Hospital Beds'])
-
-    prediction = model.predict(new_data)
-    print(f"Predicted Available Hospital Beds: {prediction[0]:.2f}")
+    print(f"Predicted Available Hospital Beds: {prediction:.2f}")
+    print(f"Actual Available Hospital Beds: {y_test.iloc[0]:.2f}")
